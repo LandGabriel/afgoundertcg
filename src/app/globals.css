@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+@theme {
+--color-agzard-navy: #0B0F19;
+--color-agzard-gold: #C5A059;
+--color-agzard-cream: #F4F1EA;
+--color-agzard-text: #1A1A1A;
+}
+
+@layer base {
+html, body {
+background-color: #0C0A08 !important;
+color: #EDE3CE;
+margin: 0;
+padding: 0;
+}
+}
