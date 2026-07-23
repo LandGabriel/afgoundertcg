@@ -29,33 +29,33 @@ export default function ProductCard({ id, title, price, status, imageUrl, quanti
   };
 
   return (
-    <div className={`bg-[#171310] border border-[#2E2820] rounded-xl shadow-xl transition-all duration-300 flex flex-col h-full overflow-hidden hover:border-[#8A6B34] hover:-translate-y-1 ${isOutOfStock ? 'opacity-60' : ''}`}>
+    <div className={`bg-[#171310] border border-[#2E2820] rounded-xl shadow-xl transition-all duration-300 flex flex-col h-full overflow-hidden hover:border-[#8A6B34] ${isOutOfStock ? 'opacity-60' : ''}`}>
       
       {/* Imagem do Produto */}
-      <div className="aspect-square relative p-4 bg-[#0C0A08] flex items-center justify-center flex-shrink-0 border-b border-[#2E2820]">
+      <div className="aspect-square relative p-2 sm:p-4 bg-[#0C0A08] flex items-center justify-center flex-shrink-0 border-b border-[#2E2820]">
         {condicao && (
-          <div className={`absolute top-3 left-3 px-2 py-1 rounded text-[10px] uppercase z-10 border ${getConditionColor(condicao)}`}>
+          <div className={`absolute top-2 left-2 px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] uppercase z-10 border ${getConditionColor(condicao)}`}>
             {condicao}
           </div>
         )}
-        <img src={imageUrl} alt={title} className="w-full h-full object-cover rounded" />
+        <img src={imageUrl} alt={title} className="w-full h-full object-contain rounded" />
       </div>
       
       {/* Informações */}
-      <div className="p-4 flex flex-col flex-1 justify-between space-y-3">
+      <div className="p-3 sm:p-4 flex flex-col flex-1 justify-between space-y-2 sm:space-y-3">
         <div className="space-y-1">
-          <div className="flex justify-between items-center mb-1.5">
-            <span className={`text-[10px] font-bold uppercase tracking-widest ${status === 'Em Estoque' ? 'text-[#C6A15B]' : 'text-[#9C9486]'}`}>
+          <div className="flex justify-between items-center mb-1">
+            <span className={`text-[9px] sm:text-[10px] font-bold uppercase tracking-widest ${status === 'Em Estoque' ? 'text-[#C6A15B]' : 'text-[#9C9486]'}`}>
               {status}
             </span>
           </div>
           
-          <h3 className="font-bold text-sm text-[#EDE3CE] line-clamp-2 leading-snug" style={{ fontFamily: 'Cinzel, serif' }}>
+          <h3 className="font-bold text-xs sm:text-sm text-[#EDE3CE] line-clamp-2 leading-snug" style={{ fontFamily: 'Cinzel, serif' }}>
             {title}
           </h3>
 
           {idioma && (
-            <p className="text-[10px] text-[#9C9486] font-medium pt-1">
+            <p className="text-[9px] sm:text-[10px] text-[#9C9486] font-medium pt-0.5">
               Idioma: <span className="text-[#EDE3CE]">{idioma}</span>
             </p>
           )}
@@ -65,20 +65,20 @@ export default function ProductCard({ id, title, price, status, imageUrl, quanti
           {/* Controle de Estoque */}
           <div>
             {isOutOfStock ? (
-              <span className="text-[10px] font-bold text-[#9E2B25] uppercase tracking-wider">Esgotado</span>
+              <span className="text-[9px] sm:text-[10px] font-bold text-[#9E2B25] uppercase tracking-wider">Esgotado</span>
             ) : quantidade <= 3 ? (
-              <span className="text-[10px] font-bold text-[#E6C67C] uppercase tracking-wider">⚠️ Últimas {quantidade} un.</span>
+              <span className="text-[9px] sm:text-[10px] font-bold text-[#E6C67C] uppercase tracking-wider">⚠️ Últimas {quantidade} un.</span>
             ) : (
-              <span className="text-[10px] font-bold text-[#9C9486] uppercase tracking-wider">Em estoque ({quantidade})</span>
+              <span className="text-[9px] sm:text-[10px] font-bold text-[#9C9486] uppercase tracking-wider">Estoque ({quantidade})</span>
             )}
           </div>
 
-          <p className="text-lg font-bold text-[#C6A15B] tracking-wide">{price}</p>
+          <p className="text-sm sm:text-lg font-bold text-[#C6A15B] tracking-wide">{price}</p>
           
           <button 
             disabled={isOutOfStock}
             onClick={() => addToCart({ id, title, price })}
-            className={`w-full mt-2 py-2.5 rounded-lg text-xs font-bold uppercase tracking-[0.15em] transition-all cursor-pointer shadow-sm ${
+            className={`w-full py-2 rounded-lg text-[10px] sm:text-xs font-bold uppercase tracking-[0.15em] transition-all cursor-pointer shadow-sm ${
               isOutOfStock 
               ? 'bg-[#2E2820] text-[#9C9486] cursor-not-allowed' 
               : 'bg-[#C6A15B] hover:bg-[#E6C67C] text-[#0C0A08]'

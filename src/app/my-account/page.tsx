@@ -223,7 +223,7 @@ export default function MyAccount() {
               <span className="w-6 h-px bg-[#8A6B34]"></span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-wider text-[#EDE3CE]" style={{ fontFamily: 'Cinzel, serif' }}>
-              {isForgotPassword ? "RECUPERAR SENHA" : (isLogin ? "ÁREA DO COLECAO" : "NOVO CADASTRO")}
+              {isForgotPassword ? "RECUPERAR SENHA" : (isLogin ? "ÁREA DO COLECIONADOR" : "NOVO CADASTRO")}
             </h2>
             <p className="text-xs text-[#9C9486] tracking-wide">
               {isForgotPassword ? "Informe seu e-mail para receber as instruções." : (isLogin ? "Entre para gerenciar suas cartas e pedidos." : "Cadastre-se com seu CPF para garantir exclusividade.")}
@@ -312,6 +312,7 @@ export default function MyAccount() {
     <main className="min-h-screen bg-[#0C0A08] text-[#EDE3CE] pt-36 pb-24 px-6">
       <div className="max-w-6xl mx-auto flex flex-col md:flex-row gap-8">
         
+        {}
         <aside className="w-full md:w-72 space-y-2 flex flex-col">
           <div className="bg-[#171310] border border-[#2E2820] p-6 shadow-xl space-y-6 relative">
             <div className="absolute top-2 left-2 w-2 h-2 border-t border-l border-[#8A6B34]"></div>
@@ -324,6 +325,7 @@ export default function MyAccount() {
               <div className="overflow-hidden">
                 <p className="text-[10px] uppercase font-bold tracking-widest text-[#8A6B34]">Colecionador</p>
                 <p className="font-semibold text-[#EDE3CE] truncate text-sm">{profile?.nome || "Membro VIP"}</p>
+                <p className="text-[11px] text-[#9C9486] truncate font-mono mt-0.5">{user?.email}</p>
               </div>
             </div>
 

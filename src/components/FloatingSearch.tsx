@@ -4,7 +4,8 @@ import React from 'react';
 import { useCart } from '../context/CartContext';
 
 export default function FloatingSearch() {
-  const { setIsOpen, cart } = useCart();
+  /* STREAMING_CHUNK:Rendering floating cart button with hydration-safe badge... */
+  const { setIsOpen, cart, isLoaded } = useCart();
 
   return (
     <button
@@ -28,7 +29,7 @@ export default function FloatingSearch() {
         <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
       </svg>
       <span className="tracking-widest text-xs">CARRINHO</span>
-      {cart && cart.length > 0 && (
+      {isLoaded && cart && cart.length > 0 && (
         <span className="bg-[#C6A15B] text-[#0C0A08] w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold animate-pulse font-mono">
           {cart.length}
         </span>

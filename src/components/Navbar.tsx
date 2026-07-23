@@ -36,11 +36,11 @@ export default function Navbar() {
           </a>
         </div>
 
-        {/* Ações Direita (Minha Conta + Hambúrguer Mobile) */}
+        {/* Ações Direita (Minha Conta Desktop + Hambúrguer Mobile) */}
         <div className="flex items-center gap-3">
           <Link 
             href="/my-account" 
-            className="bg-[#C6A15B] hover:bg-[#E6C67C] text-[#0C0A08] text-[9px] sm:text-[10px] font-bold px-4 sm:px-6 py-2 sm:py-2.5 rounded-full transition-all duration-300 hover:scale-105 shadow-[0_0_15px_rgba(198,161,91,0.4)] tracking-[0.2em] uppercase whitespace-nowrap"
+            className="hidden md:inline-block bg-[#C6A15B] hover:bg-[#E6C67C] text-[#0C0A08] text-[10px] font-bold px-6 py-2.5 rounded-full transition-all duration-300 hover:scale-105 shadow-[0_0_15px_rgba(198,161,91,0.4)] tracking-[0.2em] uppercase whitespace-nowrap"
           >
             Minha Conta
           </Link>
@@ -65,6 +65,13 @@ export default function Navbar() {
       {/* Menu Mobile Expandido */}
       {isOpen && (
         <div className="md:hidden mt-4 pt-4 border-t border-[#2E2820] flex flex-col space-y-3 text-xs uppercase tracking-[0.2em] font-medium text-[#EDE3CE] animate-fadeIn pb-2">
+          <Link 
+            href="/my-account" 
+            onClick={() => setIsOpen(false)}
+            className="bg-[#C6A15B] text-[#0C0A08] font-bold py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 shadow-md text-center mb-1"
+          >
+            <span>👤</span> Minha Conta
+          </Link>
           <Link 
             href="/produtos" 
             onClick={() => setIsOpen(false)}
