@@ -1,10 +1,43 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { supabase } from '../utils/supabase';
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const [userName, setUserName] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Função para buscar o nome do usuário
+    const fetchUser = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user) {
+        const { data: perfil } = await supabase
+          .from('perfis')
+          .select('nome')
+          .eq('id', session.user.id)
+          .single();
+        
+        if (perfil?.nome) {
+          setUserName(perfil.nome.split(' ')[0]);
+        }
+      }
+    };
+
+    fetchUser();
+
+    // Listener para atualizar o nome em tempo real se o usuário logar/deslogar
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (session?.user) {
+        fetchUser();
+      } else {
+        setUserName(null);
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
 
   return (
     <nav className={`fixed top-6 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-5xl bg-[#171310]/95 backdrop-blur-md border border-[#8A6B34]/40 ${isOpen ? 'rounded-2xl' : 'rounded-2xl md:rounded-full'} py-3.5 px-6 md:px-8 shadow-[0_10px_30px_rgba(0,0,0,0.8)] transition-all duration-300`}>
@@ -42,7 +75,7 @@ export default function Navbar() {
             href="/my-account" 
             className="hidden md:inline-block bg-[#C6A15B] hover:bg-[#E6C67C] text-[#0C0A08] text-[10px] font-bold px-6 py-2.5 rounded-full transition-all duration-300 hover:scale-105 shadow-[0_0_15px_rgba(198,161,91,0.4)] tracking-[0.2em] uppercase whitespace-nowrap"
           >
-            Minha Conta
+            {userName ? `Olá, ${userName}` : "Minha Conta"}
           </Link>
 
           {/* Botão Hambúrguer Mobile */}
@@ -70,7 +103,7 @@ export default function Navbar() {
             onClick={() => setIsOpen(false)}
             className="bg-[#C6A15B] text-[#0C0A08] font-bold py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 shadow-md text-center mb-1"
           >
-            <span>👤</span> Minha Conta
+            <span>👤</span> {userName ? `Olá, ${userName}` : "Minha Conta"}
           </Link>
           <Link 
             href="/produtos" 
