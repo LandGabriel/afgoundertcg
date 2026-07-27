@@ -4,8 +4,8 @@ import { ALL_PRODUCTS } from '../data/products';
 import { SHOP_PRODUCTS } from '../data/shop';
 
 export default function Home() {
-  const destaquesCartas = ALL_PRODUCTS.filter((p) => p.destaque === true && p.isActive !== false);
-  const destaquesLoja = SHOP_PRODUCTS.filter((p) => p.destaque === true && p.isActive !== false);
+  const destaquesCartas = ALL_PRODUCTS.filter((p) => p.destaque === true);
+  const destaquesLoja = SHOP_PRODUCTS.filter((p) => p.destaque === true);
 
   return (
     <main className="min-h-screen bg-[#0C0A08] text-[#EDE3CE] pb-24">
