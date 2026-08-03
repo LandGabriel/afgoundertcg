@@ -14,7 +14,7 @@ interface ProductCardProps {
   condicao?: string;
   raridade?: string;
   numero?: string;
-  colecao?: string; // Campo adicionado
+  colecao?: string;
   idioma?: string;
   artista?: string;
   type?: 'single' | 'combo'; 
@@ -77,6 +77,13 @@ export default function ProductCard({ id, title, price, imageUrl, quantidade, co
                {artista && <p className="text-[10px] text-[#9C9486] italic">{artista}</p>}
                {idioma && <p className="text-[10px] text-[#9C9486]">Idioma: <span className="text-[#EDE3CE]">{idioma}</span></p>}
                {raridade && <p className="text-[10px] text-[#9C9486]">Raridade: <span className="text-[#EDE3CE]">{raridade}</span></p>}
+               
+               {/* Exibição da Quantidade em Estoque */}
+               <p className="text-[10px] text-[#9C9486] pt-1">
+                 Estoque: <span className={`font-semibold ${quantidade > 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                   {quantidade > 0 ? `${quantidade} un.` : 'Esgotado'}
+                 </span>
+               </p>
             </div>
 
             {/* Expansão de Combo */}
@@ -120,6 +127,7 @@ export default function ProductCard({ id, title, price, imageUrl, quantidade, co
             <div className="mt-6 text-center border-t border-[#2E2820] pt-4">
               <h2 className="text-xl font-bold text-[#EDE3CE]" style={{ fontFamily: 'Cinzel, serif' }}>{title}</h2>
               <p className="text-[#C6A15B] font-bold text-lg mt-1">{price}</p>
+              <p className="text-xs text-[#9C9486] mt-1">Disponíveis: {quantidade} un.</p>
             </div>
           </div>
         </div>
