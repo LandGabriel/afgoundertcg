@@ -28,7 +28,7 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     price: "R$ 130,00",
     category: "Boxes e coleções",
     status: "Em Estoque",
-    imageUrl: "/images/series1.png",
+    imageUrl: "/images/series_1.png",
     idioma: "Português",
     destaque: true,
     quantidade: 1

@@ -65,7 +65,7 @@ export default function Navbar() {
             rel="noopener noreferrer"
             className="bg-[#C6A15B] hover:bg-[#E6C67C] text-[#0C0A08] px-4 py-2 rounded-full text-[10px] font-bold transition-all duration-300 hover:scale-105 shadow-[0_0_15px_rgba(198,161,91,0.4)] tracking-[0.2em]"
           >
-            GRUPO
+            Comunidade
           </a>
         </div>
 

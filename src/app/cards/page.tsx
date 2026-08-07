@@ -3,6 +3,7 @@
 import React, { useState, useMemo, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { useCart } from '../../context/CartContext';
 import { ALL_PRODUCTS } from '../../data/products';
 import ProductCard from '../../components/ProductCard';
 
@@ -68,9 +69,10 @@ function CartasContent() {
           )}
         </div>
 
-        {/* Painel de Filtros e Busca */}
+        {/* Painel de Filtros e Busca (Redesenhado com Estilo Premium) */}
         <div className="bg-[#171310] border border-[#2E2820] p-5 sm:p-8 rounded-2xl shadow-2xl mb-10 space-y-5 relative overflow-hidden">
           
+          {/* Linha de luz sutil no topo do card */}
           <div className="absolute top-0 left-1/4 w-1/2 h-px bg-gradient-to-r from-transparent via-[#C6A15B]/40 to-transparent"></div>
 
           <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
