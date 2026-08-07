@@ -10,7 +10,7 @@ export default function Home() {
   const featuredProducts = ALL_PRODUCTS.filter((p) => p.isActive !== false && p.destaque === true).slice(0, 8);
 
   const auctionServices = [
-    { title: "Leilões", desc: "Em breve, teremos dias exlusivo para leilão ao vivo no grupo do WhatsApp, com cartas selecionadas e procedência garantida." },
+    { title: "Leilões", desc: "Em breve, teremos dias exclusivo para leilão ao vivo no grupo do WhatsApp, com cartas selecionadas e procedência garantida." },
     { title: "Pagamentos", desc: "Vencimento sempre às sextas-feiras. PIX ou cartão (taxa da plataforma Infinity) — comprovante enviado pela plataforma." },
     { title: "Envios & Frete", desc: "Envios às quintas via SEDEX ou PAC, sempre com seguro. R$15 OFF a partir de R$300/mês." },
     { title: "Processo", desc: "Correlação dos arremates em até 48h após os leilões. Permitido acumular cartas pra economizar no frete." },
