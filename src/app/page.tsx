@@ -216,7 +216,7 @@ export default function Home() {
 
             {/* Botão Área do Cliente (Minha Conta) */}
             <Link 
-              href="/minha-conta"
+              href="/my-account"
               className="w-full sm:w-auto bg-[#171310] hover:bg-[#201A16] border border-[#2E2820] text-[#EDE3CE] px-8 py-4 rounded-xl font-bold text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2"
             >
               <span>👤</span> Área do Cliente
