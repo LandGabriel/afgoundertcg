@@ -27,6 +27,16 @@ export default function ProductCard({ id, title, price, imageUrl, quantidade, co
   const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
   const isOutOfStock = quantidade === 0;
 
+  // Função auxiliar para retornar a URL da bandeira correta
+  const getFlagUrl = (lang?: string) => {
+    switch (lang) {
+      case 'Inglês': return 'https://flagcdn.com/w20/us.png';
+      case 'Japonês': return 'https://flagcdn.com/w20/jp.png';
+      case 'Português': return 'https://flagcdn.com/w20/br.png';
+      default: return '';
+    }
+  };
+
   const getConditionColor = (cond?: string) => {
     switch (cond) {
       case 'NM': return 'bg-[#C6A15B] text-[#0C0A08] border-[#E6C67C] font-bold';
@@ -41,7 +51,7 @@ export default function ProductCard({ id, title, price, imageUrl, quantidade, co
     switch (rar) {
       case 'Secreta': return 'bg-[#9333EA] text-white border-[#C084FC]';
       case 'Ultra Rara': return 'bg-[#C6A15B] text-[#0C0A08] border-[#E6C67C]';
-      case 'Ilustração rara': return 'bg-[#0D9488] text-white border-[#2DD4BF]';
+      case 'Ilustração Rara': return 'bg-[#0D9488] text-white border-[#2DD4BF]';
       default: return 'bg-[#171310] text-[#9C9486] border-[#2E2820]';
     }
   };
@@ -75,7 +85,24 @@ export default function ProductCard({ id, title, price, imageUrl, quantidade, co
                {colecao && <p className="text-[10px] text-[#C6A15B] font-bold uppercase tracking-wide">{colecao}</p>}
                {numero && <p className="text-[10px] text-[#8A6B34] font-mono tracking-wider">{numero}</p>}
                {artista && <p className="text-[10px] text-[#9C9486] italic">{artista}</p>}
-               {idioma && <p className="text-[10px] text-[#9C9486]">Idioma: <span className="text-[#EDE3CE]">{idioma}</span></p>}
+               
+               {/* Idioma com Bandeira Real */}
+               {idioma && (
+                 <p className="text-[10px] text-[#9C9486] flex items-center gap-1.5">
+                   Idioma: 
+                   <span className="text-[#EDE3CE] inline-flex items-center gap-1.5">
+                     {getFlagUrl(idioma) && (
+                       <img 
+                         src={getFlagUrl(idioma)} 
+                         alt={idioma} 
+                         className="w-4 h-3 object-cover rounded-sm shadow-sm inline-block"
+                       />
+                     )}
+                     {idioma}
+                   </span>
+                 </p>
+               )}
+
                {raridade && <p className="text-[10px] text-[#9C9486]">Raridade: <span className="text-[#EDE3CE]">{raridade}</span></p>}
                
                {/* Exibição da Quantidade em Estoque */}
