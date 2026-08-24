@@ -2,160 +2,231 @@
 
 import React, { useState } from 'react';
 import { useCart } from '../context/CartContext';
+import { urlFor } from '../sanity/lib/image';
 
 interface ProductCardProps {
-  id: number;
+  id: string | number;
   title: string;
-  price: string;
-  status: 'Em Estoque' | 'Encomenda';
-  imageUrl: string;
-  secondaryImageUrl?: string; 
-  quantidade: number;
-  condicao?: string;
-  raridade?: string;
-  numero?: string;
+  price: string | number;
+  quantidade?: number;
   colecao?: string;
+  numero?: string;
+  raridade?: string;
+  condicao?: string;
   idioma?: string;
   artista?: string;
-  type?: 'single' | 'combo'; 
-  comboItems?: string[]; 
+  imageUrl?: string | Record<string, unknown> | null;
+  status?: 'Em Estoque' | 'Encomenda';
 }
 
-export default function ProductCard({ id, title, price, imageUrl, quantidade, condicao, raridade, numero, colecao, idioma, artista, type = 'single', comboItems }: ProductCardProps) {
+export default function ProductCard({
+  id,
+  title,
+  price,
+  quantidade = 1,
+  colecao,
+  numero,
+  raridade,
+  condicao,
+  idioma,
+  artista,
+  imageUrl,
+  status = 'Em Estoque'
+}: ProductCardProps) {
   const { addToCart } = useCart();
-  const [isExpanded, setIsExpanded] = useState(false);
-  const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
-  const isOutOfStock = quantidade === 0;
+  const [isZoomed, setIsZoomed] = useState(false);
 
-  // Função auxiliar para retornar a URL da bandeira correta
+  // Resolução inteligente da imagem (Sanity Cloud ou URL local)
+  let imageSrc = '';
+  if (imageUrl) {
+    if (typeof imageUrl === 'string') {
+      imageSrc = imageUrl;
+    } else {
+      try {
+        imageSrc = urlFor(imageUrl).url();
+      } catch (e) {
+        console.error("Erro ao gerar URL da imagem", e);
+      }
+    }
+  }
+
+  // Estilo de fundo suave e elegante para cada tipo de raridade no topo
+  const getRarityBadgeStyle = (rarityValue?: string) => {
+    if (!rarityValue) return 'bg-[#171310] text-[#9C9486] border-[#2E2820]';
+    const r = rarityValue.toLowerCase();
+    if (r.includes('especial') || r.includes('special') || r.includes('secreta')) {
+      return 'bg-[#C6A15B]/15 text-[#E6C67C] border-[#C6A15B]/30'; // Dourado suave
+    }
+    if (r.includes('ultra') || r.includes('holográfica') || r.includes('holografica')) {
+      return 'bg-purple-950/30 text-purple-300 border-purple-800/40'; // Roxo suave
+    }
+    if (r.includes('rara') || r.includes('rare')) {
+      return 'bg-blue-950/30 text-blue-300 border-blue-800/40'; // Azul suave
+    }
+    return 'bg-[#171310] text-[#9C9486] border-[#2E2820]';
+  };
+
+  // Função auxiliar para retornar a URL da bandeira real via flagcdn
   const getFlagUrl = (lang?: string) => {
-    switch (lang) {
-      case 'Inglês': return 'https://flagcdn.com/w20/us.png';
-      case 'Japonês': return 'https://flagcdn.com/w20/jp.png';
-      case 'Português': return 'https://flagcdn.com/w20/br.png';
-      default: return '';
+    if (!lang) return '';
+    const l = lang.toLowerCase();
+    if (l.includes('inglês') || l.includes('ingles') || l.includes('english') || l.includes('us') || l.includes('en')) {
+      return 'https://flagcdn.com/w20/us.png';
     }
+    if (l.includes('japonês') || l.includes('japones') || l.includes('japanese') || l.includes('jp') || l.includes('ja')) {
+      return 'https://flagcdn.com/w20/jp.png';
+    }
+    if (l.includes('português') || l.includes('portugues') || l.includes('portuguese') || l.includes('br') || l.includes('pt')) {
+      return 'https://flagcdn.com/w20/br.png';
+    }
+    return '';
   };
 
-  const getConditionColor = (cond?: string) => {
-    switch (cond) {
-      case 'NM': return 'bg-[#C6A15B] text-[#0C0A08] border-[#E6C67C] font-bold';
-      case 'LP/SP': return 'bg-[#1E3A8A] text-blue-200 border-blue-500';
-      case 'MP': return 'bg-[#78350F] text-amber-200 border-amber-500';
-      case 'HP': return 'bg-[#7F1D1D] text-[#F6DBD8] border-[#9E2B25]';
-      default: return 'bg-[#2E2820] text-[#EDE3CE] border-[#8A6B34]';
+  // Formatação automática do preço (se digitar só número, converte para R$)
+  const formattedPrice = (() => {
+    if (!price && price !== 0) return 'R$ 0,00';
+    const strVal = String(price).trim();
+    if (strVal.toUpperCase().includes('R$')) return strVal;
+    
+    const numeric = strVal.replace(/[^\d,.-]/g, '').replace(',', '.');
+    const num = parseFloat(numeric);
+    if (!isNaN(num)) {
+      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
-  };
+    return `R$ ${strVal}`;
+  })();
 
-  const getRarityColor = (rar?: string) => {
-    switch (rar) {
-      case 'Secreta': return 'bg-[#9333EA] text-white border-[#C084FC]';
-      case 'Ultra Rara': return 'bg-[#C6A15B] text-[#0C0A08] border-[#E6C67C]';
-      case 'Ilustração Rara': return 'bg-[#0D9488] text-white border-[#2DD4BF]';
-      default: return 'bg-[#171310] text-[#9C9486] border-[#2E2820]';
-    }
-  };
+  const stockQty = quantidade ?? 1;
+  
+  // Estoque: 1 unidade = Vermelho | Mais de 1 = Verde
+  const stockColorClass = stockQty === 1 ? 'text-red-400 font-semibold' : 'text-emerald-400';
 
   return (
     <>
-      <div className={`bg-[#171310] border border-[#2E2820] rounded-xl shadow-xl transition-all duration-300 flex flex-col h-full overflow-hidden hover:border-[#8A6B34] ${isOutOfStock ? 'opacity-60' : ''}`}>
+      <div className="bg-[#171310] border border-[#2E2820] rounded-xl p-4 flex flex-col justify-between group hover:border-[#C6A15B]/50 transition-all duration-300 shadow-lg">
         
-        {/* Área de Imagem */}
-        <div 
-          className="aspect-square relative p-2 bg-[#0C0A08] flex items-center justify-center shrink-0 border-b border-[#2E2820] cursor-zoom-in"
-          onClick={() => setIsQuickViewOpen(true)}
-        >
-          {type === 'combo' && (
-             <div className="absolute top-2 left-2 px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-[#C6A15B] text-[#0C0A08] z-10">COMBO</div>
-          )}
-          
-          {condicao && <div className={`absolute top-2 left-2 px-1.5 py-0.5 rounded text-[9px] uppercase z-10 border ${getConditionColor(condicao)}`}>{condicao}</div>}
-          {raridade && <div className={`absolute top-2 right-2 px-1.5 py-0.5 rounded text-[9px] uppercase z-10 border ${getRarityColor(raridade)}`}>{raridade}</div>}
-          
-          <img src={imageUrl} alt={title} className="w-full h-full object-contain rounded" />
+        {/* Informações superiores / Badges com fundo leve */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10px] font-bold bg-[#0C0A08] text-[#C6A15B] border border-[#2E2820] px-2.5 py-1 rounded shrink-0 shadow-xs">
+              {condicao || 'NM'}
+            </span>
+            {raridade && (
+              <span className={`text-[9px] font-bold uppercase tracking-tight px-2.5 py-1 rounded border max-w-[150px] text-right leading-tight break-words ${getRarityBadgeStyle(raridade)}`}>
+                {raridade}
+              </span>
+            )}
+          </div>
+
+          {/* Imagem da Carta com Zoom ao clicar */}
+          <div 
+            onClick={() => imageSrc && setIsZoomed(true)}
+            className="relative aspect-3/4 w-full bg-[#0C0A08] rounded-lg overflow-hidden border border-[#2E2820]/60 flex items-center justify-center my-2 cursor-pointer group/img"
+            title="Clique para ampliar"
+          >
+            {imageSrc ? (
+              <>
+                <img 
+                  src={imageSrc} 
+                  alt={title} 
+                  className="object-contain w-full h-full p-2 group-hover/img:scale-105 transition-transform duration-300"
+                />
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center">
+                  <span className="text-[10px] bg-[#171310]/90 text-[#C6A15B] border border-[#C6A15B]/30 px-2.5 py-1 rounded-full uppercase tracking-wider font-bold shadow-md">
+                    🔍 Ampliar
+                  </span>
+                </div>
+              </>
+            ) : (
+              <span className="text-xs text-[#9C9486]">Sem Imagem</span>
+            )}
+          </div>
+
+          {/* Título e Detalhes */}
+          <div className="space-y-1.5">
+            <h3 className="font-bold text-sm sm:text-base text-[#EDE3CE] line-clamp-2 leading-snug group-hover:text-[#C6A15B] transition-colors" style={{ fontFamily: 'Cinzel, serif' }}>
+              {title}
+            </h3>
+
+            {colecao && (
+              <p className="text-xs font-bold uppercase tracking-wider text-[#C6A15B]">
+                {colecao} {numero ? `- ${numero}` : ''}
+              </p>
+            )}
+
+            {artista && (
+              <p className="text-xs italic text-[#9C9486]">
+                {artista}
+              </p>
+            )}
+
+            {/* Idioma com bandeira real do FlagCDN */}
+            {idioma && (
+              <p className="text-xs text-[#EDE3CE] flex items-center gap-1.5">
+                <span className="text-[#9C9486]">Idioma:</span> 
+                <span className="inline-flex items-center gap-1.5">
+                  {getFlagUrl(idioma) && (
+                    <img 
+                      src={getFlagUrl(idioma)} 
+                      alt={idioma} 
+                      className="w-4 h-3 object-cover rounded-sm shadow-sm inline-block"
+                    />
+                  )}
+                  <span>{idioma}</span>
+                </span>
+              </p>
+            )}
+
+            {raridade && (
+              <p className="text-xs text-[#EDE3CE] truncate">
+                <span className="text-[#9C9486]">Raridade:</span> {raridade}
+              </p>
+            )}
+
+            {/* Estoque dinâmico (Vermelho para 1 un, Verde para mais) */}
+            <p className={`text-xs pt-1 ${stockColorClass}`}>
+              Estoque: {stockQty} un.
+            </p>
+          </div>
         </div>
-        
-        {/* Informações da Carta */}
-        <div className="p-4 flex flex-col flex-1 justify-between space-y-3">
-          <div>
-            <h3 className="font-bold text-sm text-[#EDE3CE] line-clamp-2" style={{ fontFamily: 'Cinzel, serif' }}>{title}</h3>
-            
-            {/* Bloco de Informações */}
-            <div className="mt-2 space-y-0.5">
-               {colecao && <p className="text-[10px] text-[#C6A15B] font-bold uppercase tracking-wide">{colecao}</p>}
-               {numero && <p className="text-[10px] text-[#8A6B34] font-mono tracking-wider">{numero}</p>}
-               {artista && <p className="text-[10px] text-[#9C9486] italic">{artista}</p>}
-               
-               {/* Idioma com Bandeira Real */}
-               {idioma && (
-                 <p className="text-[10px] text-[#9C9486] flex items-center gap-1.5">
-                   Idioma: 
-                   <span className="text-[#EDE3CE] inline-flex items-center gap-1.5">
-                     {getFlagUrl(idioma) && (
-                       <img 
-                         src={getFlagUrl(idioma)} 
-                         alt={idioma} 
-                         className="w-4 h-3 object-cover rounded-sm shadow-sm inline-block"
-                       />
-                     )}
-                     {idioma}
-                   </span>
-                 </p>
-               )}
 
-               {raridade && <p className="text-[10px] text-[#9C9486]">Raridade: <span className="text-[#EDE3CE]">{raridade}</span></p>}
-               
-               {/* Exibição da Quantidade em Estoque */}
-               <p className="text-[10px] text-[#9C9486] pt-1">
-                 Estoque: <span className={`font-semibold ${quantidade > 0 ? 'text-emerald-400' : 'text-red-400'}`}>
-                   {quantidade > 0 ? `${quantidade} un.` : 'Esgotado'}
-                 </span>
-               </p>
-            </div>
-
-            {/* Expansão de Combo */}
-            {type === 'combo' && (
-              <button 
-                onClick={() => setIsExpanded(!isExpanded)}
-                className="text-[10px] text-[#C6A15B] mt-2 font-bold uppercase tracking-widest underline hover:text-[#E6C67C] cursor-pointer"
-              >
-                {isExpanded ? '▲ Ocultar conteúdo' : '▼ Ver conteúdo do combo'}
-              </button>
-            )}
-
-            {isExpanded && comboItems && (
-              <ul className="mt-2 space-y-1 animate-fadeIn bg-[#0C0A08] p-2 rounded border border-[#2E2820]">
-                {comboItems.map((item, idx) => (
-                  <li key={idx} className="text-[9px] text-[#9C9486]">• {item}</li>
-                ))}
-              </ul>
-            )}
+        {/* Preço Automático & Botão */}
+        <div className="mt-5 pt-3 border-t border-[#2E2820] space-y-3">
+          <div className="text-lg font-bold text-[#EDE3CE] font-mono tracking-wide">
+            {formattedPrice}
           </div>
           
-          <div className="pt-3 border-t border-[#2E2820]">
-            <p className="text-lg font-bold text-[#C6A15B] tracking-wide">{price}</p>
-            <button 
-              disabled={isOutOfStock}
-              onClick={() => addToCart({ id, title, price })}
-              className={`w-full py-2 mt-2 rounded-lg text-xs font-bold uppercase ${isOutOfStock ? 'bg-[#2E2820] text-[#9C9486]' : 'bg-[#C6A15B] hover:bg-[#E6C67C] text-[#0C0A08]'}`}
-            >
-              {isOutOfStock ? 'Indisponível' : 'Adicionar'}
-            </button>
-          </div>
+          <button
+            onClick={() => addToCart({ id, title, price: formattedPrice })}
+            className="w-full bg-[#C6A15B] hover:bg-[#E6C67C] text-[#0C0A08] py-2.5 rounded-lg font-bold text-xs uppercase tracking-widest transition-all duration-300 shadow-md hover:shadow-[#C6A15B]/30 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+          >
+            ADICIONAR
+          </button>
         </div>
       </div>
 
-      {/* Modal de Zoom */}
-      {isQuickViewOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0C0A08]/90 backdrop-blur-md animate-fadeIn" onClick={() => setIsQuickViewOpen(false)}>
-          <div className="bg-[#171310] border border-[#8A6B34] p-6 rounded-2xl max-w-sm w-full shadow-2xl relative" onClick={e => e.stopPropagation()}>
-            <button className="absolute top-4 right-4 text-[#9C9486] hover:text-white" onClick={() => setIsQuickViewOpen(false)}>✕</button>
-            <img src={imageUrl} alt={title} className="w-full h-auto object-contain rounded-lg" />
-            <div className="mt-6 text-center border-t border-[#2E2820] pt-4">
-              <h2 className="text-xl font-bold text-[#EDE3CE]" style={{ fontFamily: 'Cinzel, serif' }}>{title}</h2>
-              <p className="text-[#C6A15B] font-bold text-lg mt-1">{price}</p>
-              <p className="text-xs text-[#9C9486] mt-1">Disponíveis: {quantidade} un.</p>
-            </div>
+      {/* Modal de Zoom da Imagem */}
+      {isZoomed && (
+        <div 
+          onClick={() => setIsZoomed(false)}
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 cursor-zoom-out"
+        >
+          <div 
+            className="relative max-w-3xl max-h-[90vh] w-full flex items-center justify-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button 
+              onClick={() => setIsZoomed(false)}
+              className="absolute -top-12 right-0 text-[#EDE3CE] hover:text-[#C6A15B] text-lg font-bold bg-[#171310] border border-[#2E2820] w-10 h-10 rounded-full flex items-center justify-center shadow-xl transition-colors cursor-pointer"
+              title="Fechar"
+            >
+              ✕
+            </button>
+            <img 
+              src={imageSrc} 
+              alt={title} 
+              className="max-h-[85vh] max-w-full object-contain rounded-xl border border-[#2E2820] shadow-2xl bg-[#0C0A08]"
+            />
           </div>
         </div>
       )}

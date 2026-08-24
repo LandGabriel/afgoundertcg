@@ -9,8 +9,9 @@ import FloatingSearch from './FloatingSearch';
 export default function LayoutContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isLinksPage = pathname === '/links';
+  const isStudio = pathname?.startsWith('/studio');
 
-  if (isLinksPage) {
+  if (isLinksPage || isStudio) {
     return <>{children}</>;
   }
 

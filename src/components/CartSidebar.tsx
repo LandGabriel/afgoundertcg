@@ -11,8 +11,11 @@ interface FreteOpcao {
 }
 
 export default function CartSidebar() {
-  /* STREAMING_CHUNK:Initializing cart sidebar and shipping calculator state... */
   const { cart, removeFromCart, isOpen, setIsOpen, isLoaded } = useCart();
+  
+  // Trava para evitar erro de Hidratação (SSR vs Client)
+  const [isMounted, setIsMounted] = useState(false);
+
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<{ nome?: string; cpf?: string; telefone?: string; cep?: string } | null>(null);
   const [loadingAuth, setLoadingAuth] = useState(true);
@@ -22,6 +25,14 @@ export default function CartSidebar() {
   const [opcoesFrete, setOpcoesFrete] = useState<FreteOpcao[]>([]);
   const [freteSelecionado, setFreteSelecionado] = useState<FreteOpcao | null>(null);
   const [loadingCep, setLoadingCep] = useState(false);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      setIsMounted(true);
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
 
   const calcularFreteAutomatico = useCallback((cepVal: string) => {
     const limpo = cepVal.replace(/\D/g, '');
@@ -113,6 +124,9 @@ export default function CartSidebar() {
     const texto = `Olá! Gostaria de finalizar meu pedido AG FOUNDER TCG:%0A%0A${itensMensagem}${freteInfo}${clienteInfo}%0A%0A*Total Geral:* R$ ${totalGeral.toFixed(2).replace('.', ',')}`;
     window.open(`https://wa.me/5551991016371?text=${texto}`, '_blank');
   };
+
+  // Evita renderização divergente no SSR
+  if (!isMounted) return null;
 
   return (
     <>

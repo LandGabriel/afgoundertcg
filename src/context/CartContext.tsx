@@ -2,11 +2,13 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
-export interface CartItem {
-  id: number;
+interface CartItem {
+  id: string | number;
   cartId: string;
   title: string;
   price: string;
+  imageUrl?: string;
+  quantidade?: number;
 }
 
 interface CartContextType {
@@ -14,21 +16,21 @@ interface CartContextType {
   addToCart: (item: Omit<CartItem, 'cartId'>) => void;
   removeFromCart: (cartId: string) => void;
   isOpen: boolean;
-  setIsOpen: (open: boolean) => void;
+  setIsOpen: (isOpen: boolean) => void;
   isLoaded: boolean;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  /* STREAMING_CHUNK:Initializing cart state with safe hydration... */
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
 
+  // Carrega do localStorage após a montagem (evita erro de Hydration)
   useEffect(() => {
     try {
-      const savedCart = localStorage.getItem('ag_founder_cart');
+      const savedCart = localStorage.getItem('afgounder_cart');
       if (savedCart) {
         // eslint-disable-next-line react-hooks/set-state-in-effect
         setCart(JSON.parse(savedCart));
@@ -39,19 +41,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setIsLoaded(true);
   }, []);
 
+  // Salva no localStorage sempre que o carrinho mudar
   useEffect(() => {
     if (isLoaded) {
-      try {
-        localStorage.setItem('ag_founder_cart', JSON.stringify(cart));
-      } catch (e) {
-        console.error("Erro ao salvar carrinho no localStorage", e);
-      }
+      localStorage.setItem('afgounder_cart', JSON.stringify(cart));
     }
   }, [cart, isLoaded]);
 
   const addToCart = (item: Omit<CartItem, 'cartId'>) => {
     const cartId = `${item.id}-${Date.now()}`;
-    setCart(prev => [...prev, { ...item, cartId }]);
+    const newItem = { ...item, cartId };
+    setCart(prev => [...prev, newItem]);
     setIsOpen(true);
   };
 
