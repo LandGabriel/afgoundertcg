@@ -11,17 +11,7 @@ export interface ShopProduct {
 }
 
 export const SHOP_PRODUCTS: ShopProduct[] = [
-  {
-    id: 201,
-    title: "Elite Trainer Box Pitch Black ME05",
-    price: "R$ 390,00",
-    category: "Boxes e coleções",
-    status: "Em Estoque",
-    imageUrl: "/images/etb_pitchblack.png",
-    idioma: "Inglês",
-    destaque: false,
-    quantidade: 1
-  },
+
   {
     id: 202,
     title: "Box Coleção Ilustração Parceiro Inicial - Série 1",
